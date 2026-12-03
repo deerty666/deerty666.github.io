@@ -450,7 +450,7 @@ const menuData = [
             {id:"bev-m", img:"dr04.webp", name:"لبن المراعي", basePrice:0, availableIn: ['branch1', 'branch2', 'branch3'], options:[
                 {name:"صغير", price:2},
                 {name:"وسط", price:6},
-                {name:"كبير", price:11}
+                {name:"كبير", price:13}
             ]},
             // الوجبة 5
             {id:"bev-q", img:"dr05.webp", name:"لبن القريه", basePrice:3, availableIn: ['branch1', 'branch2', 'branch3'], options:[{name:"عبوة", price:0}]}
