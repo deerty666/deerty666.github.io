@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "e0889409-9aa2-415e-a8e6-c562b17d2de9",
+    });
+  });
+</script>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مطاعم ومطابخ سحايب ديرتي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1A1512">
+<meta name="description" content="منيو مطاعم ومطابخ سحايب ديرتي — اطلب توصيل أو استلام من الفرع عبر واتساب.">
+<meta property="og:title" content="مطاعم ومطابخ سحايب ديرتي">
+<meta property="og:description" content="تصفح المنيو واطلب توصيل أو استلام من الفرع.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="logo-bg1.png">
+<link rel="stylesheet" href="style.css">
+
+<style>
+#notificationPrompt {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.notification-content {
+    background: var(--card-bg-dark);
+    color: var(--light-text);
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 350px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    animation: fadeIn 0.3s ease-out;
+    border: 1px solid var(--gold);
+}
+
+.notification-content h3 {
+    color: var(--gold);
+    margin-top: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.notification-content p {
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.notification-content button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 5px;
+    transition: background 0.2s;
+    width: 100%;
+}
+
+#allowNotifications {
+    background-color: var(--gold);
+    color: var(--old-brown);
+}
+
+#allowNotifications:hover {
+    background-color: #a07c4c;
+}
+
+#denyNotifications {
+    background-color: #333;
+    color: var(--light-text);
+}
+
+#denyNotifications:hover {
+    background-color: #555;
+}
+
+@media (min-width: 480px) {
+    .notification-content button {
+        width: 45%;
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ===== الشريط السفلي ===== */
+#bottomBar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    min-height: 65px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #1A1512;
+    border-top: 1px solid #c39e6a;
+    box-shadow: 0 -3px 15px rgba(0,0,0,0.35);
+    padding: 5px 8px;
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    z-index: 9999;
+}
+
+#bottomBar button {
+    flex: 1;
+    min-height: 52px;
+    border: none;
+    background: transparent;
+    color: #E8C065;
+    font-family: 'Cairo', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    cursor: pointer;
+    position: relative;
+}
+
+#bottomBar button small {
+    font-size: 11px;
+    color: #fff;
+    line-height: 1.5;
+}
+
+#bottomBar #cartBtn {
+    position: relative;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    display: flex;
+}
+
+#bottomBar #cartBtn .cart-icon {
+    width: 25px;
+    height: 25px;
+    fill: #E8C065;
+}
+
+#bottomBar #cartCount {
+    position: absolute;
+    top: 0;
+    right: calc(50% - 24px);
+    background: #d62828;
+    color: white;
+    border-radius: 50%;
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    line-height: 17px;
+    text-align: center;
+}
+
+body {
+    padding-bottom: 85px;
+}
+
+/* ===== شريط معلومات الطلب واختيار التوصيل/الاستلام ===== */
+#orderInfoBar {
+    margin: 8px auto 4px;
+    width: calc(100% - 24px);
+    max-width: 720px;
+    box-sizing: border-box;
+    background: #1A1512;
+    border: 1px solid #c39e6a;
+    border-radius: 14px;
+    padding: 10px 12px;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+}
+#orderInfoBar .order-info-line {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #E8C065;
+    margin-bottom: 8px;
+}
+#orderTypeToggle {
+    display: flex;
+    gap: 8px;
+}
+#orderTypeToggle button {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 10px;
+    border: 1px solid #c39e6a;
+    background: transparent;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+#orderTypeToggle button.active {
+    background: #E8C065;
+    color: #1A1512;
+}
+
+/* ===== معلومات العميل في السلة ===== */
+#customerInfo { padding: 10px; display: grid; gap: 8px; }
+#customerInfo label { color: #E8C065; font-weight: 800; font-size: 14px; }
+#customerInfo input {
+    width: 100%; box-sizing: border-box; min-height: 48px;
+    padding: 10px 12px; border-radius: 10px;
+    border: 1px solid #c39e6a; background: #241c16; color: #fff;
+    font-family: 'Cairo', sans-serif; font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+
+<header>
+    <button id="enableIosPush"
+        style="display:none;background:#E8C065;color:#1A1512;font-weight:700;border:none;border-radius:8px;padding:10px 14px;margin:8px auto;width:90%;max-width:320px;">
+        📢 اضغط هنا لتفعيل الإشعارات
+    </button>
+
+    <button id="installAppBtn" style="display:none;">تثبيت التطبيق 📲</button>
+
+    <button id="iosHelpBtn" style="display:none;" class="ios-btn">
+        طريقة التثبيت 🍏
+    </button>
+
+    <div class="header-logo">
+        <img src="logo-bg1.png" alt="شعار المطعم"
+             onerror="this.style.opacity=0.25; this.style.height='42px'">
+    </div>
+
+    <div class="branch-top-bar">
+        <div class="current-branch-box">
+            <span class="branch-label">📍 الفرع الحالي</span>
+            <div id="currentBranchName">لبن الأحمدية</div>
+        </div>
+
+        <button id="changeBranchBtn">تغيير ⌄</button>
+    </div>
+</header>
+
+
+
+<!-- معلومات الطلب واختيار التوصيل/الاستلام: المنيو مفتوح للتصفح دون أي بيانات -->
+<div id="orderInfoBar">
+    <div class="order-info-line"><span id="openStatus">🕒 10 صباحاً – 12 منتصف الليل</span> &nbsp;•&nbsp; 🚚 التوصيل 5 ريال &nbsp;•&nbsp; 🏪 الاستلام بدون رسوم</div>
+    <div id="orderTypeToggle" role="group" aria-label="نوع الطلب">
+        <button type="button" data-order-type="pickup">🏪 استلام من الفرع</button>
+        <button type="button" data-order-type="delivery">🚚 توصيل — 5 ريال</button>
+    </div>
+</div>
+
+<input type="search" id="searchBar"
+       placeholder="ابحث عن وجبة سريعة أو صنف..."
+       aria-label="البحث في القائمة">
+
+<div id="branchDropdown" class="branch-dropdown">
+    <div class="branch-option" data-branch="branch1">لبن الأحمدية</div>
+    <div class="branch-option" data-branch="branch2">شمال الرياض مخرج ٦</div>
+    <div class="branch-option" data-branch="branch3">الروضة خالد بن الوليد</div>
+</div>
+
+<div id="sections" aria-hidden="false"></div>
+<main id="menuList" role="list"></main>
+
+<div id="cartOverlay"></div>
+
+<div id="cartDrawer" aria-hidden="true">
+    <div class="cart-header">
+        <div>سلة الطلبات</div>
+        <button id="closeCartBtn" class="back-to-menu-btn" title="الرجوع للقائمة">
+            <span>الرجوع للقائمة</span>
+            <span class="back-cart-icon">🛒</span>
+        </button>
+    </div>
+
+    <div class="cart-scroll">
+    <div class="checkout-steps" id="checkoutSteps">الخطوة ١ من ٢ — أصنافك</div>
+
+    <!-- المرحلة الأولى: الأصناف + أكمل وجبتك -->
+    <div id="cartStep1">
+        <div id="cartItems"></div>
+        <div id="cartSuggestions"></div>
+    </div>
+
+    <!-- المرحلة الثانية: معلومات العميل ونوع الطلب -->
+    <div id="cartStep2" style="display:none;">
+
+    <!-- معلومات العميل: تظهر في السلة عند إتمام الطلب، والمنيو مفتوح للتصفح قبلها -->
+    <div id="customerInfo">
+        <label for="customerName">👤 اسم العميل <small>(اختياري)</small></label>
+        <input id="customerName" type="text" placeholder="اكتب اسمك" autocomplete="name">
+        <label for="customerPhone">📱 رقم الجوال <small>(اختياري)</small></label>
+        <input id="customerPhone" type="tel" placeholder="05xxxxxxxx" autocomplete="tel" inputmode="tel" dir="ltr" style="text-align:right;">
+    </div>
+
+    <div class="order-type-title">نوع الطلب <span>*</span></div>
+    <div class="delivery-options-container">
+        <input type="radio" id="deliveryTypePickup" name="deliveryType" value="pickup">
+        <label for="deliveryTypePickup" class="delivery-option">
+            <span>استلام</span>
+        </label>
+
+        <input type="radio" id="deliveryTypeDelivery" name="deliveryType" value="delivery">
+        <label for="deliveryTypeDelivery" class="delivery-option">
+            <span>توصيل <span class="cost">5 ريال</span></span>
+        </label>
+    </div>
+
+    <!-- تظهر فقط عند اختيار التوصيل: الموقع بطلب صريح من العميل، لا تلقائيًا -->
+    <div id="deliveryDetails" style="display:none;padding:0 10px;">
+        <button id="getLocationBtn" type="button">📍 تحديث الموقع</button>
+        <textarea id="manualAddress" placeholder="العنوان / ملاحظات التوصيل (الحي، الشارع، أقرب معلم)" rows="2"></textarea>
+    </div>
+
+    <div class="delivery-options-container" style="padding:10px;">
+        <p id="locationStatus" style="font-size:0.8em;color:#fff;text-align:center;margin:5px 0 0 0;"></p>
+    </div>
+
+ 
+
+    </div><!-- /cartStep2 -->
+    </div><!-- /cart-scroll -->
+
+    <div class="cart-footer">
+        <div id="totalBreakdown"></div>
+        <div id="checkoutError" role="alert" aria-live="polite"></div>
+        <div id="step1Actions" style="display:flex;gap:8px;">
+            <button id="toStep2Btn" class="primary-btn" style="flex:1;">متابعة إتمام الطلب ←</button>
+            <button id="clearCart" class="danger-btn" style="width:110px;">مسح السلة</button>
+        </div>
+        <div id="step2Actions" style="display:none;gap:8px;">
+            <button id="sendWhatsapp" class="primary-btn" style="flex:1;">إرسال الطلب عبر واتساب</button>
+            <button id="backStep1Btn" class="danger-btn" style="width:110px;background:#333;">رجوع للأصناف</button>
+        </div>
+    </div>
+</div>
+
+<!-- الشريط السفلي -->
+<nav id="bottomBar" aria-label="القائمة السفلية">
+
+    <button id="cartBtn" aria-label="عرض السلة">
+        <svg viewBox="0 0 24 24" class="cart-icon">
+            <path d="M7 4h-2l-1 2h2l3.6 7.59-1.35 2.44C7.52 16.37 8 17 8.7 17H19v-2H9.42c-.14 0-.25-.11-.25-.25l.03-.12L10.1 13h6.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 21 4H7z"/>
+        </svg>
+        <span id="cartCount">0</span>
+        <small id="cartLabel">السلة</small>
+    </button>
+
+    <button id="bottomContactBtn" type="button">
+        📞
+        <small>تواصل معنا</small>
+    </button>
+
+    <button id="bottomInstallBtn" type="button">
+        📲
+        <small>تثبيت التطبيق</small>
+    </button>
+
+</nav>
+
+<div id="optionModal">
+    <div class="modal-content">
+        <button id="modalClose" type="button" aria-label="إغلاق">✕</button>
+        <h3 id="modalTitle"></h3>
+        <div id="modalOptions"></div>
+        <textarea id="itemNote" placeholder="ملاحظات خاصة على هذا الصنف (مثل: بدون ملح، فلفل خفيف)..." rows="3"></textarea>
+        <button id="modalConfirm" class="primary-btn">تأكيد</button>
+    </div>
+</div>
+
+<div id="notificationPrompt">
+    <div class="notification-content">
+        <h3>هل تريد أن يصلك جديد عروضنا؟ 📢</h3>
+        <p>قم بتفعيل الإشعارات لتكون أول من يعلم عند إضافة أطباق جديدة أو خصومات مميزة!</p>
+        <button id="allowNotifications">نعم، أريد ذلك</button>
+        <button id="denyNotifications">لا شكراً</button>
+    </div>
+</div>
+
+<div id="iosInstallBanner" class="ios-install-banner">
+    <h3 style="color:var(--gold);margin-top:0;">📱 تثبيت التطبيق على الآيفون</h3>
+    <ul class="ios-steps">
+        <li>1️⃣ اضغط على زر <strong>المشاركة</strong> <span class="ios-icon">⏏️</span> في الأسفل.</li>
+        <li>2️⃣ انزل بالقائمة واختر <strong>"إضافة إلى الصفحة الرئيسية"</strong> <span class="ios-icon">➕</span>.</li>
+        <li>3️⃣ اضغط <strong>"إضافة"</strong> في الزاوية العلوية.</li>
+    </ul>
+    <button onclick="closeIosBanner()">مفهوم 👍</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="Script.js?v=50.13" defer></script>
+</body>
+</html>
