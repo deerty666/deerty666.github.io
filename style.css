@@ -1941,3 +1941,20 @@ header #changeBranchBtn{padding:8px 12px;font-size:.85rem;border-radius:12px}
 header #currentBranchName{color:#fff !important;font-weight:800}
 .branch-label{display:inline-flex;align-items:center;gap:5px;color:#999}
 .pin-icon{width:16px;height:16px;flex:0 0 auto}
+
+/* منع تحديد ونسخ النصوص في كامل الموقع */
+* {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+}
+
+/* السماح بالكتابة داخل خانات الإدخال */
+input,
+textarea,
+[contenteditable="true"] {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
