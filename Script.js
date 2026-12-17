@@ -139,7 +139,7 @@ const menuData = [
                 id:"sh4", 
                 img:"sh20.webp", 
                 name:"نصف دجاج (ساده بدون رز شوايه آو مضبي آو مندي)", 
-                basePrice:18, 
+                basePrice:20, 
                 isBestSeller: false,
                 availableIn: ['branch1', 'branch2', 'branch3'], 
                 options:[
